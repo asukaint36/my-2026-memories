@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3a7fd5" />
+  <title>2026 · 四季风语</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-season="autumn">
+  <!-- 全屏四季风景与物理风场画布 -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="autumn-sharpen">
+        <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.32 0 -0.32 2.28 -0.32 0 -0.32 0" />
+      </filter>
+    </defs>
+  </svg>
+  <canvas id="sky-canvas" aria-label="2026四季回忆互动风景"></canvas>
+
+  <!-- 极简顶部导航层 -->
+  <header class="top-bar">
+    <div class="brand">
+      <h1 class="brand-title" id="site-title">2026</h1>
+      <span class="brand-sub" id="site-subtitle">四季风语 · 年度记忆</span>
+    </div>
+
+    <!-- 四季专属风景切换胶囊 -->
+    <nav class="season-switcher glass-pill" aria-label="季节切换">
+      <button class="season-btn" data-season="spring" type="button">春 · 花海</button>
+      <button class="season-btn" data-season="summer" type="button">夏 · 海边</button>
+      <button class="season-btn active" data-season="autumn" type="button">秋 · 红枫</button>
+      <button class="season-btn" data-season="winter" type="button">冬 · 初雪</button>
+    </nav>
+
+    <!-- 氛围控制小图标 -->
+    <div class="control-bar glass-pill">
+      <button class="icon-btn" id="btn-music" type="button" title="轻音乐开关" aria-label="轻音乐开关">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btn-fireworks" type="button" title="跨年烟花彩蛋" aria-label="跨年烟花彩蛋">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v4"></path>
+          <path d="M12 17v4"></path>
+          <path d="M3 12h4"></path>
+          <path d="M17 12h4"></path>
+          <path d="m5.6 5.6 2.8 2.8"></path>
+          <path d="m15.6 15.6 2.8 2.8"></path>
+          <path d="m18.4 5.6-2.8 2.8"></path>
+          <path d="m8.4 15.6-2.8 2.8"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btn-count" type="button" title="回忆录目录" aria-label="回忆录目录">
+        <span class="count-num" id="memory-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 轻柔引导提示 -->
+  <div class="gesture-hint" id="gesture-hint">
+    <span id="season-poetic-hint">枫叶正慢慢落下 · 点击任意红枫叶即可打开秋天回忆（按住划动可吹起秋风）</span>
+  </div>
+
+  <!-- 底部极简悬浮入口 -->
+  <footer class="bottom-bar">
+    <button class="action-btn primary" id="btn-catch" type="button">
+      <span>✦ 接住一片回忆</span>
+    </button>
+    <button class="action-btn secondary glass-pill" id="btn-open-drawer" type="button">
+      <span>翻阅全部回忆录</span>
+    </button>
+  </footer>
+
+  <!-- 透明微光磨砂玻璃：故事详情弹窗 -->
+  <div class="modal-backdrop hidden" id="story-modal" role="dialog" aria-modal="true">
+    <div class="glass-card story-card" id="story-card-box">
+      <button class="close-btn" id="btn-close-story" type="button" aria-label="关闭">✕</button>
+
+      <!-- 悄悄话锁定视图 -->
+      <div class="whisper-lock hidden" id="whisper-lock-view">
+        <div class="lock-emblem">✦</div>
+        <h2 class="serif-heading">这是一片藏着悄悄话的回忆</h2>
+        <p class="whisper-sub" id="whisper-from-hint">输入专属暗号即可解开</p>
+        <div class="whisper-input-row">
+          <input type="text" id="whisper-unlock-input" class="glass-input" placeholder="输入暗号解开这片回忆..." autocomplete="off" />
+          <button class="mini-submit-btn" id="btn-unlock-whisper" type="button">开启</button>
+        </div>
+        <p class="error-text hidden" id="whisper-error">暗号不对哦，再想想看～</p>
+      </div>
+
+      <!-- 正常展开的故事视图 -->
+      <div class="story-content" id="story-unlocked-view">
+        <div class="story-photo-wrap" id="story-photo-wrap">
+          <img id="story-photo" src="" alt="2026 回忆照片" />
+          <span class="season-tag" id="story-season-tag">🍁 秋</span>
+        </div>
+
+        <div class="story-meta">
+          <span class="story-date" id="story-date">2026.10</span>
+          <span class="story-whisper-pill hidden" id="story-whisper-badge">专属悄悄话</span>
+        </div>
+
+        <h3 class="story-title hidden" id="story-title"></h3>
+        <p class="story-text" id="story-text"></p>
+
+        <div class="story-footer">
+          <span class="story-author" id="story-author">from 2026 的我</span>
+          <div class="story-nav-group">
+            <button class="nav-pill-btn" id="btn-prev-memory" type="button" title="上一片回忆">←</button>
+            <button class="nav-pill-btn" id="btn-next-memory" type="button" title="下一片回忆">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全部回忆录目录弹窗 -->
+  <div class="modal-backdrop hidden" id="drawer-modal" role="dialog" aria-modal="true">
+    <div class="glass-card drawer-card">
+      <div class="drawer-header">
+        <h2 class="serif-heading">2026 回忆录目录</h2>
+        <button class="close-btn inline-close" id="btn-close-drawer" type="button" aria-label="关闭">✕</button>
+      </div>
+      <p class="drawer-status" id="drawer-sub">点击任意一条即可重温当时的风景与故事</p>
+      <div class="drawer-list" id="drawer-list"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./memories.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
