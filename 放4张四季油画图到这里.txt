@@ -1,0 +1,8 @@
+把你用生图 AI 生成好的 4 张四季油画风景图放进这个 bg 文件夹，按下面命名（支持 .jpg / .png / .webp 任意一种后缀，网页会自动识别）：
+
+- spring.jpg  （或 spring.png / spring.webp） —— 春 · 花海
+- summer.jpg  （或 summer.png / summer.webp） —— 夏 · 海边
+- autumn.jpg  （或 autumn.png / autumn.webp） —— 秋 · 红枫树与草地
+- winter.jpg  （或 winter.png / winter.webp） —— 冬 · 落日雪林与圣诞树
+
+放好后直接刷新浏览器里的 index.html，就会立刻看到绝美的油画背景 + 缓慢飘落的动态花瓣/光点/枫叶/雪花！
