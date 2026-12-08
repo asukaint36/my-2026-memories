@@ -42,25 +42,30 @@
     }
   };
 
-  // 自动探测并加载 bg/<season>.jpg / .png / .webp 油画底图
+  // 自动探测并加载油画底图（同时兼容 ./bg/ 子文件夹 和 根目录 直接平放！）
   const bgImages = {};
   const bgNames = ["spring", "summer", "autumn", "winter"];
-  const bgExts = ["jpg", "png", "webp", "jpeg"];
+  const bgCandidates = [
+    (s) => `./bg/${s}.jpg`,
+    (s) => `./${s}.jpg`,
+    (s) => `./bg/${s}.png`,
+    (s) => `./${s}.png`,
+    (s) => `./bg/${s}.webp`,
+    (s) => `./${s}.webp`,
+    (s) => `./bg/${s}.jpeg`,
+    (s) => `./${s}.jpeg`
+  ];
 
-  function tryLoadSeasonBg(season, extIdx = 0) {
-    if (extIdx >= bgExts.length) return;
+  function tryLoadSeasonBg(season, idx = 0) {
+    if (idx >= bgCandidates.length) return;
     const img = new Image();
     img.onload = () => {
       bgImages[season] = img;
-      if (season === "gallery" && galleryWall) {
-        galleryWall.style.setProperty("--gallery-bg-img", `url("${img.src}")`);
-        galleryWall.classList.add("has-painting-bg");
-      }
     };
     img.onerror = () => {
-      tryLoadSeasonBg(season, extIdx + 1);
+      tryLoadSeasonBg(season, idx + 1);
     };
-    img.src = `./bg/${season}.${bgExts[extIdx]}`;
+    img.src = bgCandidates[idx](season);
   }
   bgNames.forEach((s) => tryLoadSeasonBg(s, 0));
 
